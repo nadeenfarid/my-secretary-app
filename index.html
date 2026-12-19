@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>My Secretary</title>
+<meta name="claude:search" content="A phone app prototype for a personal AI secretary that manages email and calendar. People set it up with their own Claude key and Google sign-in, then type or speak requests and approve emails and invites on cards. It looks like a messaging app with a dark navy and coral style, and has a demo mode with sample data.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Onboarding -->
+<section id="onboard" class="screen" hidden>
+  <div class="ob" id="ob-1">
+    <div class="ob-art" aria-hidden="true">
+      <div class="bubble me">Book a call with Sara next week</div>
+      <div class="bubble ai">Tuesday 10:00 or Wednesday 14:00?</div>
+      <div class="bubble me">Tuesday</div>
+      <div class="bubble ai ok">Booked ✓ Invite sent</div>
+    </div>
+    <h1 class="app-name">My Secretary</h1>
+    <p class="lead">Your email and calendar, handled by AI. Just tell it what you need.</p>
+    <ul class="ticks">
+      <li>Runs on <b>your own</b> Claude account</li>
+      <li>Your emails and key stay <b>on this phone</b></li>
+      <li>Nothing is sent without <b>your tap</b></li>
+    </ul>
+    <button class="btn" data-go="ob-2">Set it up · 5 min</button>
+    <button class="btn ghost" id="startDemo">Try the demo first</button>
+  </div>
+
+  <div class="ob" id="ob-2" hidden>
+    <div class="stepnum">Step 1 of 2</div>
+    <h2>Connect your Claude account</h2>
+    <p>The app uses a personal "key" from your Claude account. You pay Claude directly, only for what you use.</p>
+    <ol class="howto">
+      <li>Open <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> and sign in (you can use the same email as Claude).</li>
+      <li>Go to <b>Billing</b>, add a little credit (pay as you go), and set a <b>monthly limit</b> so you're never surprised.</li>
+      <li>Go to <b>API keys</b> → <b>Create key</b>, name it "My Secretary", and tap <b>Copy</b>.</li>
+      <li>Come back here and paste it below.</li>
+    </ol>
+    <label class="field">
+      <span>Your Claude key</span>
+      <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+    </label>
+    <p class="small">Your key is saved only on this phone. It's never sent to us, only to Claude.</p>
+    <p class="err" id="keyErr" hidden></p>
+    <button class="btn" id="saveKey">Check my key</button>
+    <button class="btn ghost" data-go="ob-1">Back</button>
+  </div>
+
+  <div class="ob" id="ob-3" hidden>
+    <div class="stepnum">Step 2 of 2</div>
+    <h2>Connect your Google account</h2>
+    <p>So your secretary can read your calendar and email, and prepare replies and invites.</p>
+    <ul class="ticks">
+      <li>Google asks you directly; we never see your password</li>
+      <li>Every email and invite waits for your <b>Send</b></li>
+      <li>You can disconnect any time in Settings</li>
+    </ul>
+    <p class="err" id="gErr" hidden></p>
+    <button class="btn" id="connectG">Connect Google</button>
+    <button class="btn ghost" id="skipG">Later</button>
+  </div>
+</section>
+
+<!-- Main app -->
+<section id="app" class="screen" hidden>
+  <header class="top">
+    <div>
+      <div class="app-name small-name">My Secretary</div>
+      <div class="sub" id="sub"></div>
+    </div>
+    <button class="icon" id="openSettings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <div class="banner" id="demoBanner" hidden>Demo mode · sample data, nothing is real. <button id="leaveDemo">Set up for real</button></div>
+  <div class="banner warn" id="gBanner" hidden>Google isn't connected. <button id="reconnectG">Connect</button></div>
+
+  <main id="chat" aria-live="polite">
+    <div class="empty" id="empty">
+      <h2 id="greeting">Hi! What can I do for you?</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+  </main>
+
+  <div class="status" id="status" hidden><span class="dots"><i></i><i></i><i></i></span><span id="statusText"></span></div>
+
+  <form class="composer" id="composer">
+    <button type="button" class="icon mic" id="mic" aria-label="Speak" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
+    </button>
+    <textarea id="input" rows="1" placeholder="Tell your secretary…" aria-label="Message"></textarea>
+    <button class="icon send" id="send" aria-label="Send">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+</section>
+
+<!-- Settings -->
+<div class="sheet" id="settings" hidden>
+  <div class="sheet-card" role="dialog" aria-label="Settings">
+    <div class="sheet-head"><h2>Settings</h2><button class="icon" id="closeSettings" aria-label="Close">✕</button></div>
+    <div class="set-row"><div><b>Claude key</b><div class="small" id="keyState"></div></div><button class="link" id="changeKey">Change</button></div>
+    <div class="set-row"><div><b>Google</b><div class="small" id="gState"></div></div><button class="link" id="toggleG"></button></div>
+    <div class="set-row"><div><b>Usage</b><div class="small" id="usage"></div></div><a class="link" href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener">See billing</a></div>
+    <div class="set-row"><div><b>Need help?</b><div class="small">Book a setup call</div></div><a class="link" id="helpLink" target="_blank" rel="noopener">Open</a></div>
+    <button class="btn danger" id="wipe">Delete everything from this phone</button>
+    <p class="small center">Your key, your Google connection and your chats live only on this device.</p>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
