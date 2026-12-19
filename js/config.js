@@ -2,7 +2,7 @@
 export const CONFIG = {
   APP_NAME: "My Secretary",
   // From Google Cloud Console > APIs & Services > Credentials > OAuth client ID (type: Web application)
-  GOOGLE_CLIENT_ID: "PASTE-YOUR-CLIENT-ID.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "572307830569-a4h5vkvivlqi09it1p69ldochvq6tr21.apps.googleusercontent.com",
   // The Claude model the assistant uses. Users pay for it with their own key.
   CLAUDE_MODEL: "claude-sonnet-5-5",
   // Where people can get help setting up
